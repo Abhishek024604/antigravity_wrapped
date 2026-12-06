@@ -1,0 +1,2 @@
+{"step_index":0,"source":"USER_EXPLICIT","type":"USER_INPUT","status":"DONE","created_at":"2026-05-10T11:00:00Z","future_flag":true,"experimental_meta":{"nested":[1,2,3]}}
+{"step_index":1,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","created_at":"2026-05-10T11:00:05Z","model":"gemini-next-experimental","input_tokens":5000,"output_tokens":300,"reasoning_tokens":120,"tool_calls":[{"name":"custom_future_tool","args":{"foo":"bar"},"extra_tool_meta":42}],"unknown_extra_field":"should-not-crash"}

@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --g-blue: #4285f4;
+    --g-blue-dark: #1a73e8;
+    --g-red: #ea4335;
+    --g-yellow: #fbbc04;
+    --g-green: #34a853;
+    --g-ink: #202124;
+    --g-muted: #5f6368;
+    --g-border: #dadce0;
+    --g-surface: #f8f9fa;
+
+    font-family:
+      "Google Sans", "Inter", "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont,
+      sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family:
+      "Roboto Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular,
+      Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.g-dot-grid {
+  background-image: radial-gradient(#dadce0 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
