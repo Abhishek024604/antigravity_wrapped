@@ -24,6 +24,26 @@ An open-source, local-first developer analytics and shareable year-in-review exp
 - **Node.js** `>= 22.5.0` (tested on Node `v24.22.0` with built-in `node:sqlite`)
 - **pnpm** `>= 9.0.0` (when running from source)
 
+### Instant CLI (`npx`, No Clone Needed)
+
+Run from any terminal (Windows PowerShell, macOS, or Linux) with Node.js `>= 22.5.0`:
+
+```bash
+# Generate and open your local Wrapped experience
+npx -y antigravity-wrapped
+
+# Preview immediately using the built-in synthetic 2026 demo dataset
+npx -y antigravity-wrapped --demo
+
+# Diagnose local Antigravity installations and format support
+npx -y antigravity-wrapped doctor
+
+# Scan stores and print date coverage without starting a server
+npx -y antigravity-wrapped scan
+```
+
+Or install globally (`npm install -g antigravity-wrapped`) and run `antigravity-wrapped` / `agy-wrapped`.
+
 ### Run from Source (Windows PowerShell)
 
 > Note: If PowerShell opened in `C:\Windows\System32`, move into `$HOME` first so `git clone` doesn't fail with `Permission denied`.

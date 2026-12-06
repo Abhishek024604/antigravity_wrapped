@@ -71,7 +71,7 @@ const ARCHETYPES: ArchetypeSample[] = [
 ];
 
 const SIM_STEPS = [
-  "PS C:\\Users\\dev> node apps/cli/dist/index.js",
+  "PS C:\\Users\\dev> npx -y antigravity-wrapped",
   "",
   "  ANTIGRAVITY WRAPPED",
   "",
@@ -154,37 +154,15 @@ export function App() {
   const [simRunning, setSimRunning] = useState(false);
   const [heroCopied, setHeroCopied] = useState(false);
 
-  const psStep1 =
-    "cd $HOME; if (!(Test-Path antigravity_wrapped\\.git)) { git clone https://github.com/Abhishek024604/antigravity_wrapped.git }; if (Test-Path antigravity_wrapped\\package.json) { cd antigravity_wrapped; pnpm install; if ($? -and ($LASTEXITCODE -eq 0)) { pnpm build } }";
-
-  const unixStep1 =
-    "cd ~ && { [ -d antigravity_wrapped/.git ] || git clone https://github.com/Abhishek024604/antigravity_wrapped.git; } && cd antigravity_wrapped && pnpm install && pnpm build";
-
-  const step1Cmd = shellTab === "powershell" ? psStep1 : unixStep1;
-  const step2Cmd =
-    shellTab === "demo"
-      ? 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js --demo'
-      : shellTab === "unix"
-        ? "cd ~/antigravity_wrapped && node apps/cli/dist/index.js"
-        : 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js';
-  const step3Cmd =
-    shellTab === "unix"
-      ? "cd ~/antigravity_wrapped && node apps/cli/dist/index.js doctor"
-      : 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js doctor';
+  const step1Cmd =
+    shellTab === "demo" ? "npx -y antigravity-wrapped --demo" : "npx -y antigravity-wrapped";
+  const step2Cmd = "npx -y antigravity-wrapped --demo";
+  const step3Cmd = "npx -y antigravity-wrapped doctor";
 
   const primaryCommand =
-    shellTab === "powershell"
-      ? `${psStep1}; if ($? -and ($LASTEXITCODE -eq 0) -and (Test-Path apps\\cli\\dist\\index.js)) { node apps/cli/dist/index.js }`
-      : shellTab === "unix"
-        ? `${unixStep1} && node apps/cli/dist/index.js`
-        : 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js --demo';
+    shellTab === "demo" ? "npx -y antigravity-wrapped --demo" : "npx -y antigravity-wrapped";
 
-  const heroDisplayCmd =
-    shellTab === "demo"
-      ? "node apps/cli/dist/index.js --demo"
-      : shellTab === "unix"
-        ? "cd ~ && git clone ... && pnpm build && node apps/cli/dist/index.js"
-        : "cd $HOME; git clone ...; pnpm build; node apps/cli/dist/index.js";
+  const heroDisplayCmd = primaryCommand;
 
   const replayTerminal = () => {
     setSimVisibleCount(1);
@@ -721,7 +699,7 @@ export function App() {
                 Run it right now in PowerShell
               </h2>
               <p className="text-sm sm:text-base text-[#5F6368]">
-                Requires Node.js 22.5+ and pnpm 9+. Pick your terminal below and paste step by step.
+                Requires only Node.js 22.5+ — zero cloning or manual build required.
               </p>
             </div>
 
@@ -755,13 +733,13 @@ export function App() {
                 <span className="w-7 h-7 rounded-[4px] bg-[#4285F4] text-white font-mono-tabular text-xs font-bold flex items-center justify-center">
                   01
                 </span>
-                <h3 className="font-bold text-[#174EA6]">Clone &amp; Build</h3>
+                <h3 className="font-bold text-[#174EA6]">Run One Command</h3>
               </div>
               <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
                 <p className="text-xs text-[#5F6368] leading-relaxed">
                   {shellTab === "powershell"
-                    ? "Moves safely to $HOME first (avoids C:\\Windows\\System32 permission errors), clones once, and builds."
-                    : "Moves to your home folder (~), clones once if needed, and builds all workspace packages."}
+                    ? "Open Windows PowerShell (Win + X) from any directory — zero git clone or System32 permission issues."
+                    : "Open any terminal on macOS, Linux, or Windows and launch directly via npx."}
                 </p>
                 <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#8AB4F8] whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {step1Cmd}
@@ -779,14 +757,14 @@ export function App() {
                   02
                 </span>
                 <h3 className="font-bold text-[#137333]">
-                  {shellTab === "demo" ? "Run Synthetic Demo" : "Launch Local Wrapped"}
+                  {shellTab === "demo" ? "Run Synthetic Demo" : "Preview Demo First"}
                 </h3>
               </div>
               <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
                 <p className="text-xs text-[#5F6368] leading-relaxed">
                   {shellTab === "demo"
                     ? "Try the full 10-card story and LinkedIn PNG/PDF studio immediately with synthetic data."
-                    : "Scans ~/.gemini/antigravity* read-only, computes metrics, and opens 127.0.0.1:4317."}
+                    : "Want to inspect the 10-card UI and Share Studio before scanning local files? Try demo mode."}
                 </p>
                 <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#81C995] whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {step2Cmd}
@@ -838,7 +816,7 @@ export function App() {
                 .
               </p>
             </div>
-            <CopyButton text="node apps/cli/dist/index.js --demo" label="Copy Demo Flag" />
+            <CopyButton text="npx -y antigravity-wrapped --demo" label="Copy Demo Flag" />
           </div>
         </div>
       </section>

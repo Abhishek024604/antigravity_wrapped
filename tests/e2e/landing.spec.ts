@@ -70,5 +70,5 @@ test("renders Google-themed landing page with interactive PowerShell simulator a
 
   // PowerShell vs Instant Demo shell tab toggle
   await page.getByRole("button", { name: "Instant Demo" }).click();
-  await expect(page.getByText(/node apps\/cli\/dist\/index\.js --demo/).last()).toBeVisible();
+  await expect(page.getByText("npx -y antigravity-wrapped --demo").last()).toBeVisible();
 });
