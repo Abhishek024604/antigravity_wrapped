@@ -155,32 +155,36 @@ export function App() {
   const [heroCopied, setHeroCopied] = useState(false);
 
   const psStep1 =
-    "Set-Location $HOME; if (!(Test-Path antigravity_wrapped\\.git)) { git clone https://github.com/Abhishek024604/antigravity_wrapped.git }; if (Test-Path antigravity_wrapped\\package.json) { Set-Location antigravity_wrapped; pnpm install; if ($? -and ($LASTEXITCODE -eq 0)) { pnpm build } }";
+    "cd $HOME; if (!(Test-Path antigravity_wrapped\\.git)) { git clone https://github.com/Abhishek024604/antigravity_wrapped.git }; if (Test-Path antigravity_wrapped\\package.json) { cd antigravity_wrapped; pnpm install; if ($? -and ($LASTEXITCODE -eq 0)) { pnpm build } }";
 
   const unixStep1 =
     "cd ~ && { [ -d antigravity_wrapped/.git ] || git clone https://github.com/Abhishek024604/antigravity_wrapped.git; } && cd antigravity_wrapped && pnpm install && pnpm build";
 
-  const psEnterRepo =
-    'if (!(Test-Path package.json) -and (Test-Path "$HOME\\antigravity_wrapped\\package.json")) { Set-Location "$HOME\\antigravity_wrapped" }';
-
   const step1Cmd = shellTab === "powershell" ? psStep1 : unixStep1;
   const step2Cmd =
     shellTab === "demo"
-      ? `${psEnterRepo}; if (Test-Path apps\\cli\\dist\\index.js) { node apps/cli/dist/index.js --demo } else { Write-Host "Run Step 1 first to clone and build." -ForegroundColor Yellow }`
+      ? 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js --demo'
       : shellTab === "unix"
-        ? "{ [ -f package.json ] || cd ~/antigravity_wrapped; } && node apps/cli/dist/index.js"
-        : `${psEnterRepo}; if (Test-Path apps\\cli\\dist\\index.js) { node apps/cli/dist/index.js } else { Write-Host "Run Step 1 first to clone and build." -ForegroundColor Yellow }`;
+        ? "cd ~/antigravity_wrapped && node apps/cli/dist/index.js"
+        : 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js';
   const step3Cmd =
     shellTab === "unix"
-      ? "{ [ -f package.json ] || cd ~/antigravity_wrapped; } && node apps/cli/dist/index.js doctor"
-      : `${psEnterRepo}; if (Test-Path apps\\cli\\dist\\index.js) { node apps/cli/dist/index.js doctor } else { Write-Host "Run Step 1 first to clone and build." -ForegroundColor Yellow }`;
+      ? "cd ~/antigravity_wrapped && node apps/cli/dist/index.js doctor"
+      : 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js doctor';
 
   const primaryCommand =
     shellTab === "powershell"
       ? `${psStep1}; if ($? -and ($LASTEXITCODE -eq 0) -and (Test-Path apps\\cli\\dist\\index.js)) { node apps/cli/dist/index.js }`
       : shellTab === "unix"
         ? `${unixStep1} && node apps/cli/dist/index.js`
-        : `${psEnterRepo}; node apps/cli/dist/index.js --demo`;
+        : 'cd "$HOME\\antigravity_wrapped"; node apps/cli/dist/index.js --demo';
+
+  const heroDisplayCmd =
+    shellTab === "demo"
+      ? "node apps/cli/dist/index.js --demo"
+      : shellTab === "unix"
+        ? "cd ~ && git clone ... && pnpm build && node apps/cli/dist/index.js"
+        : "cd $HOME; git clone ...; pnpm build; node apps/cli/dist/index.js";
 
   const replayTerminal = () => {
     setSimVisibleCount(1);
@@ -273,7 +277,7 @@ export function App() {
       {/* Hero Section */}
       <section className="g-dot-grid border-b border-[#DADCE0] overflow-hidden">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 sm:py-5 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 items-center">
-          <div className="space-y-6">
+          <div className="space-y-6 min-w-0">
             <div className="inline-flex items-center gap-2.5 rounded-[4px] border border-[#DADCE0] bg-white px-3 py-1.5 text-xs font-semibold text-[#202124] shadow-2xs">
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 bg-[#4285F4]" />
@@ -306,7 +310,7 @@ export function App() {
 
             {/* Quick PowerShell Copy Bar */}
             <div className="rounded-[6px] border-2 border-[#202124] bg-white p-2 shadow-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 px-2 min-w-0 overflow-hidden">
+              <div className="flex items-center gap-2.5 px-2 min-w-0 w-full sm:w-auto sm:flex-1 overflow-hidden">
                 <span className="shrink-0 rounded-[4px] bg-[#FBBC04] px-2 py-0.5 font-mono-tabular text-[11px] font-extrabold text-[#202124]">
                   PS&gt;
                 </span>
@@ -314,7 +318,7 @@ export function App() {
                   title={primaryCommand}
                   className="font-mono-tabular text-xs sm:text-sm text-[#202124] truncate font-medium"
                 >
-                  {primaryCommand}
+                  {heroDisplayCmd}
                 </code>
               </div>
               <button
@@ -354,7 +358,7 @@ export function App() {
           </div>
 
           {/* Interactive Live PowerShell Simulator with Google 4-Color Architectural Frame */}
-          <div className="relative">
+          <div className="relative min-w-0">
             {/* Crisp offset geometric color blocks behind terminal */}
             <div className="hidden sm:block absolute -top-3 -right-3 w-24 h-24 bg-[#FBBC04] -z-0" />
             <div className="hidden sm:block absolute -bottom-3 -left-3 w-28 h-20 bg-[#34A853] -z-0" />
@@ -746,7 +750,7 @@ export function App() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Step 1 — Google Blue */}
-            <div className="rounded-[6px] border border-[#DADCE0] border-t-4 border-t-[#4285F4] bg-white overflow-hidden flex flex-col justify-between">
+            <div className="min-w-0 rounded-[6px] border border-[#DADCE0] border-t-4 border-t-[#4285F4] bg-white overflow-hidden flex flex-col justify-between">
               <div className="bg-[#E8F0FE] px-6 py-4 flex items-center gap-2.5 border-b border-[#D2E3FC]">
                 <span className="w-7 h-7 rounded-[4px] bg-[#4285F4] text-white font-mono-tabular text-xs font-bold flex items-center justify-center">
                   01
@@ -756,10 +760,10 @@ export function App() {
               <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
                 <p className="text-xs text-[#5F6368] leading-relaxed">
                   {shellTab === "powershell"
-                    ? "Moves safely to your $HOME folder first (even if PowerShell opened in C:\\Windows\\System32), clones once, and builds."
+                    ? "Moves safely to $HOME first (avoids C:\\Windows\\System32 permission errors), clones once, and builds."
                     : "Moves to your home folder (~), clones once if needed, and builds all workspace packages."}
                 </p>
-                <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#8AB4F8] overflow-x-auto">
+                <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#8AB4F8] whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {step1Cmd}
                 </div>
                 <div>
@@ -769,7 +773,7 @@ export function App() {
             </div>
 
             {/* Step 2 — Google Green */}
-            <div className="rounded-[6px] border border-[#DADCE0] border-t-4 border-t-[#34A853] bg-white overflow-hidden flex flex-col justify-between">
+            <div className="min-w-0 rounded-[6px] border border-[#DADCE0] border-t-4 border-t-[#34A853] bg-white overflow-hidden flex flex-col justify-between">
               <div className="bg-[#E6F4EA] px-6 py-4 flex items-center gap-2.5 border-b border-[#CEEAD6]">
                 <span className="w-7 h-7 rounded-[4px] bg-[#34A853] text-white font-mono-tabular text-xs font-bold flex items-center justify-center">
                   02
@@ -784,7 +788,7 @@ export function App() {
                     ? "Try the full 10-card story and LinkedIn PNG/PDF studio immediately with synthetic data."
                     : "Scans ~/.gemini/antigravity* read-only, computes metrics, and opens 127.0.0.1:4317."}
                 </p>
-                <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#81C995] overflow-x-auto">
+                <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#81C995] whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {step2Cmd}
                 </div>
                 <div>
@@ -794,7 +798,7 @@ export function App() {
             </div>
 
             {/* Step 3 — Google Yellow */}
-            <div className="rounded-[6px] border border-[#DADCE0] border-t-4 border-t-[#FBBC04] bg-white overflow-hidden flex flex-col justify-between">
+            <div className="min-w-0 rounded-[6px] border border-[#DADCE0] border-t-4 border-t-[#FBBC04] bg-white overflow-hidden flex flex-col justify-between">
               <div className="bg-[#FEF7E0] px-6 py-4 flex items-center gap-2.5 border-b border-[#FDE293]">
                 <span className="w-7 h-7 rounded-[4px] bg-[#FBBC04] text-[#202124] font-mono-tabular text-xs font-bold flex items-center justify-center">
                   03
@@ -806,7 +810,7 @@ export function App() {
                   Check detected stores anytime with <code className="text-[#202124]">doctor</code> or{" "}
                   <code className="text-[#202124]">scan</code>, then export <span className="font-mono-tabular">1080×1350</span> LinkedIn cards from Card 10.
                 </p>
-                <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#FDD663] overflow-x-auto">
+                <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#FDD663] whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {step3Cmd}
                 </div>
                 <div>
