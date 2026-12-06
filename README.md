@@ -24,11 +24,26 @@ An open-source, local-first developer analytics and shareable year-in-review exp
 - **Node.js** `>= 22.5.0` (tested on Node `v24.22.0` with built-in `node:sqlite`)
 - **pnpm** `>= 9.0.0` (when running from source)
 
-### Run from Source (Monorepo)
+### Run from Source (Windows PowerShell)
+
+> Note: If PowerShell opened in `C:\Windows\System32`, move into `$HOME` first so `git clone` doesn't fail with `Permission denied`.
+
+```powershell
+Set-Location $HOME
+if (!(Test-Path antigravity_wrapped\.git)) { git clone https://github.com/Abhishek024604/antigravity_wrapped.git }
+if (Test-Path antigravity_wrapped\package.json) {
+  Set-Location antigravity_wrapped
+  pnpm install
+  if ($? -and ($LASTEXITCODE -eq 0)) { pnpm build }
+  if ($? -and ($LASTEXITCODE -eq 0)) { node apps/cli/dist/index.js }
+}
+```
+
+### Run from Source (macOS / Linux)
 
 ```bash
-git clone https://github.com/Abhishek024604/antigravity_wrapped.git
-cd antigravity_wrapped
+cd ~ && git clone https://github.com/Abhishek024604/antigravity_wrapped.git
+cd ~/antigravity_wrapped
 pnpm install
 pnpm build
 

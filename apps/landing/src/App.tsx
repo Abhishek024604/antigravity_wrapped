@@ -154,14 +154,33 @@ export function App() {
   const [simRunning, setSimRunning] = useState(false);
   const [heroCopied, setHeroCopied] = useState(false);
 
+  const psStep1 =
+    "Set-Location $HOME; if (!(Test-Path antigravity_wrapped\\.git)) { git clone https://github.com/Abhishek024604/antigravity_wrapped.git }; if (Test-Path antigravity_wrapped\\package.json) { Set-Location antigravity_wrapped; pnpm install; if ($? -and ($LASTEXITCODE -eq 0)) { pnpm build } }";
+
+  const unixStep1 =
+    "cd ~ && { [ -d antigravity_wrapped/.git ] || git clone https://github.com/Abhishek024604/antigravity_wrapped.git; } && cd antigravity_wrapped && pnpm install && pnpm build";
+
+  const psEnterRepo =
+    'if (!(Test-Path package.json) -and (Test-Path "$HOME\\antigravity_wrapped\\package.json")) { Set-Location "$HOME\\antigravity_wrapped" }';
+
+  const step1Cmd = shellTab === "powershell" ? psStep1 : unixStep1;
+  const step2Cmd =
+    shellTab === "demo"
+      ? `${psEnterRepo}; if (Test-Path apps\\cli\\dist\\index.js) { node apps/cli/dist/index.js --demo } else { Write-Host "Run Step 1 first to clone and build." -ForegroundColor Yellow }`
+      : shellTab === "unix"
+        ? "{ [ -f package.json ] || cd ~/antigravity_wrapped; } && node apps/cli/dist/index.js"
+        : `${psEnterRepo}; if (Test-Path apps\\cli\\dist\\index.js) { node apps/cli/dist/index.js } else { Write-Host "Run Step 1 first to clone and build." -ForegroundColor Yellow }`;
+  const step3Cmd =
+    shellTab === "unix"
+      ? "{ [ -f package.json ] || cd ~/antigravity_wrapped; } && node apps/cli/dist/index.js doctor"
+      : `${psEnterRepo}; if (Test-Path apps\\cli\\dist\\index.js) { node apps/cli/dist/index.js doctor } else { Write-Host "Run Step 1 first to clone and build." -ForegroundColor Yellow }`;
+
   const primaryCommand =
     shellTab === "powershell"
-      ? "git clone https://github.com/Abhishek024604/antigravity_wrapped.git; cd antigravity_wrapped; pnpm install; pnpm build; node apps/cli/dist/index.js"
+      ? `${psStep1}; if ($? -and ($LASTEXITCODE -eq 0) -and (Test-Path apps\\cli\\dist\\index.js)) { node apps/cli/dist/index.js }`
       : shellTab === "unix"
-        ? "git clone https://github.com/Abhishek024604/antigravity_wrapped.git && cd antigravity_wrapped && pnpm install && pnpm build && node apps/cli/dist/index.js"
-        : "node apps/cli/dist/index.js --demo";
-
-  const quickRunPs = "node apps/cli/dist/index.js";
+        ? `${unixStep1} && node apps/cli/dist/index.js`
+        : `${psEnterRepo}; node apps/cli/dist/index.js --demo`;
 
   const replayTerminal = () => {
     setSimVisibleCount(1);
@@ -291,8 +310,11 @@ export function App() {
                 <span className="shrink-0 rounded-[4px] bg-[#FBBC04] px-2 py-0.5 font-mono-tabular text-[11px] font-extrabold text-[#202124]">
                   PS&gt;
                 </span>
-                <code className="font-mono-tabular text-xs sm:text-sm text-[#202124] truncate font-medium">
-                  {quickRunPs}
+                <code
+                  title={primaryCommand}
+                  className="font-mono-tabular text-xs sm:text-sm text-[#202124] truncate font-medium"
+                >
+                  {primaryCommand}
                 </code>
               </div>
               <button
@@ -734,23 +756,14 @@ export function App() {
               <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
                 <p className="text-xs text-[#5F6368] leading-relaxed">
                   {shellTab === "powershell"
-                    ? "Press Win + X → Terminal / PowerShell, then clone and build the monorepo locally."
-                    : "Open your terminal, clone the repository, and build all workspace packages."}
+                    ? "Moves safely to your $HOME folder first (even if PowerShell opened in C:\\Windows\\System32), clones once, and builds."
+                    : "Moves to your home folder (~), clones once if needed, and builds all workspace packages."}
                 </p>
                 <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#8AB4F8] overflow-x-auto">
-                  {shellTab === "powershell"
-                    ? "git clone https://github.com/Abhishek024604/antigravity_wrapped.git; cd antigravity_wrapped; pnpm install; pnpm build"
-                    : "git clone https://github.com/Abhishek024604/antigravity_wrapped.git && cd antigravity_wrapped && pnpm install && pnpm build"}
+                  {step1Cmd}
                 </div>
                 <div>
-                  <CopyButton
-                    text={
-                      shellTab === "powershell"
-                        ? "git clone https://github.com/Abhishek024604/antigravity_wrapped.git; cd antigravity_wrapped; pnpm install; pnpm build"
-                        : "git clone https://github.com/Abhishek024604/antigravity_wrapped.git && cd antigravity_wrapped && pnpm install && pnpm build"
-                    }
-                    label="Copy Step 1"
-                  />
+                  <CopyButton text={step1Cmd} label="Copy Step 1" />
                 </div>
               </div>
             </div>
@@ -772,19 +785,10 @@ export function App() {
                     : "Scans ~/.gemini/antigravity* read-only, computes metrics, and opens 127.0.0.1:4317."}
                 </p>
                 <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#81C995] overflow-x-auto">
-                  {shellTab === "demo"
-                    ? "node apps/cli/dist/index.js --demo"
-                    : "node apps/cli/dist/index.js"}
+                  {step2Cmd}
                 </div>
                 <div>
-                  <CopyButton
-                    text={
-                      shellTab === "demo"
-                        ? "node apps/cli/dist/index.js --demo"
-                        : "node apps/cli/dist/index.js"
-                    }
-                    label="Copy Step 2"
-                  />
+                  <CopyButton text={step2Cmd} label="Copy Step 2" />
                 </div>
               </div>
             </div>
@@ -803,10 +807,10 @@ export function App() {
                   <code className="text-[#202124]">scan</code>, then export <span className="font-mono-tabular">1080×1350</span> LinkedIn cards from Card 10.
                 </p>
                 <div className="rounded-[4px] bg-[#202124] p-3 font-mono-tabular text-[11px] text-[#FDD663] overflow-x-auto">
-                  node apps/cli/dist/index.js doctor
+                  {step3Cmd}
                 </div>
                 <div>
-                  <CopyButton text="node apps/cli/dist/index.js doctor" label="Copy Doctor" />
+                  <CopyButton text={step3Cmd} label="Copy Doctor" />
                 </div>
               </div>
             </div>

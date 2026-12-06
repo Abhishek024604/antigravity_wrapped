@@ -17,3 +17,4 @@ wrapped-report*.json
 !fixtures/**/*.jsonl
 !fixtures/**/*.db
 .vercel/
+release-video/.cache-frames/
