@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   use: {
-    channel: "chrome",
+    ...(process.env.CI ? {} : { channel: "chrome" }),
     headless: true,
     viewport: { width: 1440, height: 900 }
   }

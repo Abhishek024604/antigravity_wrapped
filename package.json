@@ -8,7 +8,7 @@
     "pnpm": ">=9.0.0"
   },
   "scripts": {
-    "build": "pnpm --filter @agy-wrapped/web build && pnpm -r --workspace-concurrency=1 build",
+    "build": "pnpm -r --workspace-concurrency=1 build && pnpm --filter antigravity-wrapped run copy-web",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
