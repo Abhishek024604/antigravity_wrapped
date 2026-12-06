@@ -38,7 +38,7 @@
   "devDependencies": {
     "@agy-wrapped/core": "workspace:*",
     "@agy-wrapped/shared": "workspace:*",
-    "esbuild": "^0.28.0"
+    "esbuild": "^0.28.2"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/bundle-cli.mjs && node scripts/copy-web.mjs",

@@ -23,12 +23,6 @@ importers:
 
   apps/cli:
     dependencies:
-      '@agy-wrapped/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@agy-wrapped/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       '@hono/node-server':
         specifier: ^1.14.1
         version: 1.19.19(hono@4.13.23)
@@ -42,6 +36,12 @@ importers:
         specifier: ^3.24.4
         version: 3.25.76
     devDependencies:
+      '@agy-wrapped/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@agy-wrapped/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
