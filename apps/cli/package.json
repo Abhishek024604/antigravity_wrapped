@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Your year with Antigravity, wrapped. Local-first developer analytics and shareable year-in-review, launched with one CLI command.",
   "license": "MIT",
+  "homepage": "https://github.com/Abhishek024604/antigravity_wrapped",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abhishek024604/antigravity_wrapped.git"
+  },
   "keywords": [
     "antigravity",
     "ai-coding",
@@ -17,6 +22,7 @@
   },
   "type": "module",
   "bin": {
+    "antigravity-wrapped": "./dist/index.js",
     "agy-wrapped": "./dist/index.js"
   },
   "files": [
@@ -24,15 +30,18 @@
     "public"
   ],
   "dependencies": {
-    "@agy-wrapped/core": "workspace:*",
-    "@agy-wrapped/shared": "workspace:*",
     "@hono/node-server": "^1.14.1",
     "commander": "^13.1.0",
     "hono": "^4.7.10",
     "zod": "^3.24.4"
   },
+  "devDependencies": {
+    "@agy-wrapped/core": "workspace:*",
+    "@agy-wrapped/shared": "workspace:*",
+    "esbuild": "^0.28.0"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/copy-web.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/bundle-cli.mjs && node scripts/copy-web.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }
 }

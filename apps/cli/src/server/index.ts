@@ -54,6 +54,7 @@ const MIME_TYPES: Record<string, string> = {
 export function resolveWebDistDir(explicit?: string): string | null {
   const candidates = [
     explicit,
+    path.resolve(__dirname, "../public"),
     path.resolve(__dirname, "../../public"),
     path.resolve(__dirname, "../../../web/dist"),
     path.resolve(process.cwd(), "apps/web/dist"),
@@ -104,7 +105,8 @@ async function selectAvailablePort(
     try {
       return await tryListenOnPort(candidate);
     } catch (err) {
-      if ((err as NodeJS.ErrnoException)?.code !== "EADDRINUSE") {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code !== "EADDRINUSE" && code !== "EACCES") {
         throw err;
       }
     }

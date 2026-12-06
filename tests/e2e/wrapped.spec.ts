@@ -126,6 +126,10 @@ test("navigates all 10 story cards, tests privacy filters, and exports PNG, PDF,
     workspaces: { mostActiveWorkspace: { value: { label: string } } };
   };
   expect(maskedObj.workspaces.mostActiveWorkspace.value.label).toMatch(/^Project /);
+
+  // Verify 1-click social share buttons on Card 10
+  await expect(page.getByRole("button", { name: /Post on X/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Share on LinkedIn/i })).toBeVisible();
 });
 
 test("supports overview scroll mode and reduced-motion preference", async ({ browser }) => {

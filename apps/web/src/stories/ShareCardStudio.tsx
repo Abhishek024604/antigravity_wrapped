@@ -3,9 +3,11 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   FileJson,
   FileText,
   Image as ImageIcon,
+  Share2,
   ShieldCheck
 } from "lucide-react";
 import {
@@ -71,12 +73,12 @@ export function ShareCardStudio({ report, privacy }: ShareCardStudioProps) {
 
     const parts = [
       `My ${report.period.label} Antigravity Wrapped${windowStr ? ` (${windowStr})` : ""}:`,
+      arch ? `Archetype: ${arch}.` : null,
       sessions !== null ? `${formatNumber(sessions)} sessions` : null,
       days !== null ? `across ${formatNumber(days)} active days` : null,
       tokens !== null ? `(${formatCompactNumber(tokens)} recorded tokens${tokCov})` : null,
       topModel ? `Top model: ${topModel}.` : null,
-      arch ? `Archetype: ${arch}.` : null,
-      "Generated 100% locally with antigravity-wrapped."
+      "Generated 100% locally — https://github.com/Abhishek024604/antigravity_wrapped"
     ].filter(Boolean);
     return parts.join(" ");
   }, [report]);
@@ -405,6 +407,40 @@ export function ShareCardStudio({ report, privacy }: ShareCardStudioProps) {
             >
               <FileJson className="w-4 h-4" />
               JSON
+            </button>
+          </div>
+
+          {/* 1-click social share launchers */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}`;
+                window.open(tweetUrl, "_blank", "noopener,noreferrer");
+                setStatusMessage("Opened X composer — attach your exported PNG card!");
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-[#3B82F6] bg-[#171A24] hover:bg-[#3B82F6] text-[#93C5FD] hover:text-[#090A0E] px-4 py-2.5 text-xs font-black uppercase tracking-wider transition cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              Post on X
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(caption);
+                } catch {
+                  // Ignore clipboard failure
+                }
+                const liUrl = `https://www.linkedin.com/feed/?shareActive=true&mini=true&text=${encodeURIComponent(caption)}`;
+                window.open(liUrl, "_blank", "noopener,noreferrer");
+                setStatusMessage("Copied caption & opened LinkedIn — attach your 1080×1350 PNG!");
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-[#00E599] bg-[#171A24] hover:bg-[#00E599] text-[#00E599] hover:text-[#090A0E] px-4 py-2.5 text-xs font-black uppercase tracking-wider transition cursor-pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Share on LinkedIn
             </button>
           </div>
 
