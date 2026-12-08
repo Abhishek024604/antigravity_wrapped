@@ -1,3 +1,7 @@
+<p>
+  <img src="assets/logo.png" alt="Antigravity Wrapped logo" width="84" />
+</p>
+
 # Antigravity Wrapped
 
 **Your year. Your agents. Your Antigravity.**
